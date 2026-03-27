@@ -173,15 +173,25 @@ Generate clean, production-ready code and documentation.
 
             // Prompt to create a git branch based on ticket
             let branchBase = ticketId;
+            let branchPrefix = 'feature';
+            if (Array.isArray(card.labels) && card.labels.length > 0 && card.labels[0].name) {
+                // Use the first label as the prefix, sanitized
+                branchPrefix = card.labels[0].name.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-');
+            }
+            let safeTitle = ticketId;
             if (card.name) {
                 // Sanitize title: lowercase, replace spaces with dashes, remove special chars
-                const safeTitle = card.name.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').substring(0, 30);
-                branchBase = `${ticketId}-${safeTitle}`;
+                safeTitle = card.name.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').substring(0, 30);
             }
-            const createBranch = await vscode.window.showInformationMessage(
-                `Do you want to create a git branch for this ticket?`,
-                'Yes', 'No'
-            );
+            branchBase = `${branchPrefix}/${ticketId}/${safeTitle}`;
+            let createBranch;
+            do {
+                createBranch = await vscode.window.showInformationMessage(
+                    `Do you want to create a git branch for this ticket?`,
+                    { modal: true, detail: 'You must choose Yes or No to continue.' },
+                    'Yes', 'No'
+                );
+            } while (createBranch !== 'Yes' && createBranch !== 'No');
             if (createBranch === 'Yes') {
                 // Prompt for base branch
                 const baseBranch = await vscode.window.showInputBox({

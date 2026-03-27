@@ -1,4 +1,8 @@
 {
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/kd-ditstek/trello-copilot-helper"
+    },
   "name": "trello-copilot-helper",
   "publisher": "Ditstek Innovations",
   "displayName": "trello-copilot-helper",
